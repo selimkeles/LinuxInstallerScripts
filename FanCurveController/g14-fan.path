@@ -1,0 +1,10 @@
+[Unit]
+Description=Reapply G14 fan curve on platform profile change
+
+[Path]
+PathModified=/sys/firmware/acpi/platform_profile
+Unit=g14-fan.service
+TriggerLimitIntervalSec=0
+
+[Install]
+WantedBy=multi-user.target

@@ -55,15 +55,18 @@ dos2unix \
 qbittorrent \
 sqlite3 \
 hplip \
+kcolorchooser \
+zip \
+
 docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin \
 -y
 
-# asusctl
-sudo dnf install --nogpgcheck --repofrompath 'terra,https://repos.fyralabs.com/terra$releasever' terra-release -y
-sudo dnf install asusctl asusctl-rog-gui -y
-sudo systemctl enable --now asusd.service
-sudo dnf swap tuned-ppd power-profiles-daemon --allowerasing
-sudo systemctl enable --now power-profiles-daemon.service
+# # asusctl
+# sudo dnf install --nogpgcheck --repofrompath 'terra,https://repos.fyralabs.com/terra$releasever' terra-release -y
+# sudo dnf install asusctl asusctl-rog-gui -y
+# sudo systemctl enable --now asusd.service
+# sudo dnf swap tuned-ppd power-profiles-daemon --allowerasing
+# sudo systemctl enable --now power-profiles-daemon.service
 
 # PCB Stuff
 sudo dnf install dnf-plugins-core -y

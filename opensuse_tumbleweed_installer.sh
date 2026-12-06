@@ -76,21 +76,13 @@ dos2unix \
 qbittorrent \
 sqlite3 \
 hplip \
+zip \
+kcolorchooser \
+suse-prime \
 docker docker-compose docker-buildx containerd \
 -y
 sudo systemctl enable --now docker.service
-# sudo usermod -aG docker $USER
-
-# asusctl
-sudo curl -Lo /etc/zypp/repos.d/lukenukem-asus-linux.repo https://copr.fedorainfracloud.org/coprs/lukenukem/asus-linux/repo/opensuse-tumbleweed/lukenukem-asus-linux-opensuse-tumbleweed.repo
-sudo zypper --gpg-auto-import-keys refresh
-sudo zypper install --allow-vendor-change asusctl asusctl-rog-gui -y
-sudo zypper remove tlp -y
-sudo zypper install power-profiles-daemon -y
-sudo systemctl enable --now asusd.service
-sudo systemctl enable --now power-profiles-daemon.service
-# asusctl gui needs wheel group or it gives DBus AccessDenied, log out/in after
-sudo usermod -aG wheel $USER
+sudo usermod -aG docker $USER
 
 # PCB Stuff
 sudo zypper install kicad -y
