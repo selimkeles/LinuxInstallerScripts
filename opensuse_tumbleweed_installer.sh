@@ -22,6 +22,7 @@ python3-pip python313-pyserial \
 sqlitebrowser \
 meld \
 opencode \
+tio \
 -y
 
 # MSP430 GCC (TI full installer: compiler + gdb + headers)
@@ -79,6 +80,7 @@ hplip \
 zip \
 kcolorchooser \
 suse-prime \
+rclone \
 docker docker-compose docker-buildx containerd \
 -y
 sudo systemctl enable --now docker.service

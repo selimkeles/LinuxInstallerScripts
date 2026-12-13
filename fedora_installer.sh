@@ -19,6 +19,7 @@ pip \
 sqlitebrowser \
 meld \
 opencode \
+tio \
 -y
 
 arduino-cli config add board_manager.additional_urls http://arduino.esp8266.com/stable/package_esp8266com_index.json
@@ -57,6 +58,7 @@ sqlite3 \
 hplip \
 kcolorchooser \
 zip \
+rclone \
 
 docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin \
 -y
