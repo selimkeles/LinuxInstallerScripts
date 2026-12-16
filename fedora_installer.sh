@@ -59,7 +59,7 @@ hplip \
 kcolorchooser \
 zip \
 rclone \
-
+uv \
 docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin \
 -y
 
@@ -86,16 +86,17 @@ sudo dnf install qucs-s -y
 sudo dnf install https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-$(rpm -E %fedora).noarch.rpm https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-$(rpm -E %fedora).noarch.rpm
 sudo dnf install akmod-nvidia xorg-x11-drv-nvidia-cuda
 
-cd ~/Documents
-mkdir LaTeX
-cd LaTeX
+mkdir -p ~/Projects
+cd ~/Projects
+mkdir -p ~/Projects/LaTeX
+cd ~/Projects/LaTeX
 git clone git@github.com:selimkeles/CV.git
 git clone git@github.com:selimkeles/ReportDraft.git
 git clone git@github.com:rpgtex/DND-5e-LaTeX-Template.git
 
-cd ~/Documents
-mkdir Repos
-cd ~/Documents/Repos
+cd ~/Projects
+mkdir -p Repos
+cd ~/Projects/Repos
 
 git clone git@github.com:selimkeles/AquaPrime.git "AquaPrime/PWA App"
 git clone git@github.com:selimkeles/ESP8266_Firebase_DEMO.git "AquaPrime/ESPKartı"
@@ -117,11 +118,11 @@ git clone git@github.com:selimkeles/SVM_baremetal.git SVM_baremetal
 git clone https://github.com/selimkeles/TaskScheduler.git TaskScheduler
 git clone git@github.com:selimkeles/macrodb.git xmacro_db
 
-cd ~/Documents
-mkdir PCB
-cd ~/Documents/PCB
+cd ~/Projects
+mkdir -p ~/Projects/PCB
+cd ~/Projects/PCB
 
 git clone git@github.com:selimkeles/DC_Bus.git DC_Bus
-git clone --recurse-submodules git@github.com:kitspace/kicad_footprints.git kicad_footprints
+git clone git@github.com:kitspace/kicad_footprints.git kicad_footprints
 git clone https://github.com/selimkeles/MeltaKiCadLibrary.git MELTA_LIB
 git clone --recurse-submodules https://github.com/selimkeles/SVM_baremetal_hardware.git SVM_baremetal_hardware

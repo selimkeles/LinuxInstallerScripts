@@ -81,6 +81,7 @@ zip \
 kcolorchooser \
 suse-prime \
 rclone \
+uv \
 docker docker-compose docker-buildx containerd \
 -y
 sudo systemctl enable --now docker.service
@@ -103,16 +104,17 @@ sudo zypper install openSUSE-repos-Tumbleweed-NVIDIA -y
 sudo zypper --gpg-auto-import-keys refresh
 sudo zypper install nvidia-open-driver-G06-signed-kmp-default -y -l
 
-cd ~/Documents
-mkdir -p LaTeX
-cd LaTeX
+mkdir -p ~/Projects
+cd ~/Projects
+mkdir -p ~/Projects/LaTeX
+cd ~/Projects/LaTeX
 git clone git@github.com:selimkeles/CV.git
 git clone git@github.com:selimkeles/ReportDraft.git
 git clone git@github.com:rpgtex/DND-5e-LaTeX-Template.git
 
-cd ~/Documents
+cd ~/Projects
 mkdir -p Repos
-cd ~/Documents/Repos
+cd ~/Projects/Repos
 
 git clone git@github.com:selimkeles/AquaPrime.git "AquaPrime/PWA App"
 git clone git@github.com:selimkeles/ESP8266_Firebase_DEMO.git "AquaPrime/ESPKartı"
@@ -134,9 +136,9 @@ git clone git@github.com:selimkeles/SVM_baremetal.git SVM_baremetal
 git clone https://github.com/selimkeles/TaskScheduler.git TaskScheduler
 git clone git@github.com:selimkeles/macrodb.git xmacro_db
 
-cd ~/Documents
-mkdir -p PCB
-cd ~/Documents/PCB
+cd ~/Projects
+mkdir -p ~/Projects/PCB
+cd ~/Projects/PCB
 
 git clone git@github.com:selimkeles/DC_Bus.git DC_Bus
 git clone git@github.com:kitspace/kicad_footprints.git kicad_footprints
