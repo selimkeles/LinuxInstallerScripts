@@ -89,7 +89,11 @@ uv \
 docker docker-compose docker-buildx containerd \
 -y
 sudo systemctl enable --now docker.service
-sudo usermod -aG docker $USER
+
+# User groups (log out and back in to take effect)
+# video = NVIDIA device files, docker = docker without sudo, dialout = serial ports
+# One by one, so a missing group does not block the others
+for g in video docker dialout; do sudo usermod -aG "$g" "$USER"; done
 
 # PCB Stuff
 sudo zypper install kicad -y

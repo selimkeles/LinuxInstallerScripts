@@ -6,8 +6,13 @@
 #   ./gpu-powersave.sh revert    remove everything this script installed, rebuild initrd
 #   ./gpu-powersave.sh check     verify the result after reboot (never calls nvidia-smi)
 #
-# Side effect of "apply": nvidia_drm modeset=0, so the USB-C DisplayPort (wired to the
-# RTX) does not work. HDMI and the laptop panel run on the Vega iGPU.
+# TRADE-OFF of "apply": nvidia_drm modeset=0
+#   Why:  with modeset=1 the RTX never slept on this laptop, even with nothing plugged in.
+#         Likely cause: the driver keeps watching the USB-C DisplayPort for a monitor.
+#         Coarse runtime D3 (0x01) only powers the card off when nothing at all uses it.
+#   Gain: the RTX powers off (D3cold) when idle.
+#   Lose: the USB-C DisplayPort is DISABLED (it is wired to the RTX). Sacrificed on purpose:
+#         external monitors go through HDMI, which is on the Vega iGPU like the laptop panel.
 
 set -euo pipefail
 
@@ -104,6 +109,7 @@ ACTION=="add|bind", SUBSYSTEM=="pci", ATTR{vendor}=="0x10de", TEST=="power/contr
 EOF
 
     info "6/6 Driver: coarse runtime D3, no nvidia-drm modesetting"
+    # modeset=0 lets the RTX sleep but disables the USB-C DisplayPort (see TRADE-OFF at the top)
     write_root "$MODPROBE_CONF" <<'EOF'
 options nvidia "NVreg_DynamicPowerManagement=0x01"
 options nvidia_drm modeset=0
@@ -199,5 +205,5 @@ case "${1:-}" in
     apply)  do_apply ;;
     revert) do_revert ;;
     check)  do_check ;;
-    *) sed -n '2,10p' "$0"; exit 1 ;;
+    *) sed -n '2,15p' "$0"; exit 1 ;;
 esac

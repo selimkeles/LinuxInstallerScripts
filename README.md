@@ -69,3 +69,49 @@ chmod +x gpu-powersave.sh
 ./gpu-powersave.sh check     # after reboot
 ./gpu-powersave.sh revert    # undo everything it installed
 ```
+
+### dGPU Status Check
+
+These are the manual versions of `./gpu-powersave.sh check`. `0000:01:00.0` is the RTX 2060 (find yours with `lspci -D | grep -i nvidia`).
+
+> **Note:** Do not use `nvidia-smi` to check if the dGPU sleeps, it wakes the dGPU up.
+
+Is it sleeping? (close Steam etc. and wait ~15 s first):
+```bash
+cat /sys/bus/pci/devices/0000:01:00.0/power/runtime_status   # want: suspended
+cat /sys/bus/pci/devices/0000:01:00.0/power_state            # want: D3cold
+```
+
+Watch it live while opening and closing programs:
+```bash
+watch -n1 cat /sys/bus/pci/devices/0000:01:00.0/power/runtime_status
+```
+
+Which programs keep it awake? (want: no output):
+```bash
+sudo lsof /dev/nvidia* 2>/dev/null | awk 'NR>1{print $1" (pid "$2")"}' | sort -u
+```
+
+Driver settings:
+```bash
+grep DynamicPowerManagement: /proc/driver/nvidia/params                     # want: 1 (coarse)
+sudo cat /sys/module/nvidia_drm/parameters/modeset                          # want: N
+grep -hE "Runtime D3|Video Memory:" /proc/driver/nvidia/gpus/*/power        # '?' = dGPU is asleep
+```
+
+Is KWin only on the iGPU?
+```bash
+ls -l /dev/dri/igpu /dev/dri/dgpu
+sudo cat /proc/$(pgrep -u $USER -x kwin_wayland)/environ | tr '\0' '\n' | grep -E 'KWIN_DRM|EGL_VENDOR'
+sudo lsof -p $(pgrep -u $USER -x kwin_wayland) 2>/dev/null | grep /dev/nvidia    # want: no output
+```
+
+### KDE Built-In Screen refresh rate change
+
+In KDE to squeeze power usage of builtin screen
+
+For AC Power On:
+Settings->Power Management->"When entering XXX state"->/usr/bin/kscreen-doctor output.eDP-1.mode.1920x1080@120
+
+For On Battery:
+Settings->Power Management->"When entering XXX state"->/usr/bin/kscreen-doctor output.eDP-1.mode.1920x1080@60

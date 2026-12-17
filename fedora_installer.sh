@@ -63,6 +63,11 @@ uv \
 docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin \
 -y
 
+# User groups (log out and back in to take effect)
+# video = NVIDIA device files, docker = docker without sudo, dialout = serial ports
+# One by one, so a missing group does not block the others
+for g in video docker dialout; do sudo usermod -aG "$g" "$USER"; done
+
 # # asusctl
 # sudo dnf install --nogpgcheck --repofrompath 'terra,https://repos.fyralabs.com/terra$releasever' terra-release -y
 # sudo dnf install asusctl asusctl-rog-gui -y
