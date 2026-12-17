@@ -3,6 +3,10 @@
 # Tumbleweed only. -y = no confirm. Unknown package names get skipped by zypper
 # (it prints "Package 'x' not found"), so scroll the output if something is missing.
 
+# Quota is a tool to compare btrfs snapshots for their RSS and USS values, WHich allows analysis between current and selected snapshots shared data space and exclusive data space. After big updates and huge file changes quotas changes a lot and they need heavy recalculations which might create system freeze. So disable them.
+sudo btrfs quota disable /
+sudo snapper set-config NUMBER_LIMIT=10 NUMBER_LIMIT_IMPORTANT=10
+
 sudo zypper --gpg-auto-import-keys refresh
 
 sudo rpm --import https://packages.microsoft.com/keys/microsoft.asc &&
