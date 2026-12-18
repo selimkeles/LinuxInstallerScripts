@@ -17,6 +17,7 @@ Zephyrus G14 2020 version. One systemd service (`g14powerhelper.service`) runs a
 - `nvidia-modprobe -c 0 -u` (load NVIDIA + UVM modules, create `/dev/nvidia*` nodes)
 - CPU boost off + custom fan curve for the current profile (needs kernel 7+ for asus pwm control)
 - Built-in panel refresh rate via `kscreen-doctor`: `eDP-1` 1920x1080@60 in quiet (power saver), @120 in balanced/performance. Only when a Plasma Wayland session is running.
+- WiFi power save via `iw` on every wireless interface: on in quiet (power saver), off in balanced/performance (driver default is always on, which hurts latency and throughput).
 
 You can change curve percentages, panel output and refresh rates at the top of `g14powerhelper.sh`.
 

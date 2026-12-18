@@ -3,6 +3,7 @@
 #   1. nvidia-modprobe -c 0 -u   (load NVIDIA + UVM modules, create device nodes)
 #   2. CPU boost off + custom fan curve for the current profile
 #   3. built-in panel refresh rate: 60 Hz in quiet (power saver), 120 Hz otherwise
+#   4. WiFi power save: on in quiet (power saver), off otherwise (driver default is on)
 # Each step is independent: one failing does not skip the others.
 set -uo pipefail
 
@@ -97,7 +98,31 @@ do_refresh() {
     fi
 }
 
+# ---- 4. WiFi power save (iw setting persists across reconnects, reapplied after resume) ----
+do_wifi() {
+    local ps w dev ret=0 found=0
+    case "$MODE" in
+        quiet|low-power) ps=on ;;
+        *)               ps=off ;;
+    esac
+
+    command -v iw >/dev/null || { err "iw not installed, wifi power save skipped"; return 0; }
+    for w in /sys/class/net/*/wireless; do
+        [ -e "$w" ] || continue
+        found=1
+        dev=$(basename "$(dirname "$w")")
+        if iw dev "$dev" set power_save "$ps"; then
+            log "set $dev power_save $ps"
+        else
+            err "iw failed to set $dev power_save $ps"; ret=1
+        fi
+    done
+    [ "$found" = 1 ] || log "no wifi interface, power save skipped"
+    return $ret
+}
+
 do_nvidia  || rc=1
 do_fan     || rc=1
 do_refresh || rc=1
+do_wifi    || rc=1
 exit $rc

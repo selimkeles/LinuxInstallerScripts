@@ -34,6 +34,10 @@ do_remove() {
     if HW=$(find_hw); then
         echo 3 | sudo tee "$HW/pwm1_enable" "$HW/pwm2_enable" >/dev/null
     fi
+    # WiFi power save back to driver default (on)
+    for w in /sys/class/net/*/wireless; do
+        [ -e "$w" ] && sudo iw dev "$(basename "$(dirname "$w")")" set power_save on 2>/dev/null || true
+    done
     echo "Removed, hardware state restored."
 }
 
@@ -64,6 +68,11 @@ do_status() {
         echo "eDP-1: $(kscreen-doctor -o 2>/dev/null | sed 's/\x1b\[[0-9;]*m//g' \
             | awk '/^Output:/{p=($3=="eDP-1")} p' | grep -oE '[0-9]+x[0-9]+@[0-9.]+\*' | head -1) (expected @60 in quiet, @120 otherwise)"
     fi
+    for w in /sys/class/net/*/wireless; do
+        [ -e "$w" ] || continue
+        w=$(basename "$(dirname "$w")")
+        echo "$w: $(/usr/sbin/iw dev "$w" get power_save 2>/dev/null || echo 'power save: unknown') (expected on in quiet, off otherwise)"
+    done
     [ "$ok" = 1 ] && echo "RESULT: OK" || { echo "RESULT: NOT APPLIED"; return 1; }
 }
 

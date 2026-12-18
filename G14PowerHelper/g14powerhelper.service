@@ -1,5 +1,5 @@
 [Unit]
-Description=G14 power helper: nvidia-modprobe, fan curves + boost off, panel refresh rate
+Description=G14 power helper: nvidia-modprobe, fan curves + boost off, panel refresh rate, wifi power save
 After=multi-user.target suspend.target hibernate.target hybrid-sleep.target suspend-then-hibernate.target
 StartLimitIntervalSec=0
 
