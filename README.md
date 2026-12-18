@@ -2,7 +2,7 @@
 
 Repo contains installer scripts for common packages I use and repository directory for my projects and favorite 3rd party
 
-Also for zephyrus g14 2020 (4900hs rtx2060 variant) fan curve controller service and nvidia dgpu tamer for power saving purposes exist
+Also for zephyrus g14 2020 (4900hs rtx2060 variant) a power helper service (fan curves, boost, panel refresh rate, nvidia device nodes) and nvidia dgpu tamer for power saving purposes exist
 
 > **Note:** Nvidia Tamer is kde and plasma based. Login parts changes in gnome or xorg stuff
 
@@ -10,27 +10,30 @@ Also for zephyrus g14 2020 (4900hs rtx2060 variant) fan curve controller service
 
 > **For KiCad:** KiCad (In version 10) messes up in wayland. Add environment variable to force it run on xorg session ***GDK_BACKEND=x11***
 
-## For G14 Fan Curves
+## G14 Power Helper
 
-Zephyrus G14 2020 version with 
+Zephyrus G14 2020 version. One systemd service (`g14powerhelper.service`) runs at boot, after resume and on every platform profile change and does:
 
-It needs 7> Kernel versions for asus pwm control
-You can change curve percentages in g14-fan.sh script itself.
+- `nvidia-modprobe -c 0 -u` (load NVIDIA + UVM modules, create `/dev/nvidia*` nodes)
+- CPU boost off + custom fan curve for the current profile (needs kernel 7+ for asus pwm control)
+- Built-in panel refresh rate via `kscreen-doctor`: `eDP-1` 1920x1080@60 in quiet (power saver), @120 in balanced/performance. Only when a Plasma Wayland session is running.
+
+You can change curve percentages, panel output and refresh rates at the top of `g14powerhelper.sh`.
 
 How to run:
 ```bash
-chmod +x g14ctl.sh
-./g14ctl.sh install
-./g14ctl.sh remove
-./g14ctl.sh status
-./g14ctl.sh test
+chmod +x installer.sh
+./installer.sh install
+./installer.sh remove
+./installer.sh status
+./installer.sh test
 ```
 
 ### Is it working?
 Test if its working with command (Swap power modes during command works and see):
 
 ```bash
-journalctl -fu g14-fan.service
+journalctl -fu g14powerhelper.service
 ```
 
 or pwm custom modes should be enabled via flags `1`
@@ -108,10 +111,5 @@ sudo lsof -p $(pgrep -u $USER -x kwin_wayland) 2>/dev/null | grep /dev/nvidia   
 
 ### KDE Built-In Screen refresh rate change
 
-In KDE to squeeze power usage of builtin screen
-
-For AC Power On:
-Settings->Power Management->"When entering XXX state"->/usr/bin/kscreen-doctor output.eDP-1.mode.1920x1080@120
-
-For On Battery:
-Settings->Power Management->"When entering XXX state"->/usr/bin/kscreen-doctor output.eDP-1.mode.1920x1080@60
+Handled by `g14powerhelper.service` (see G14 Power Helper above), no KDE Power Management commands needed.
+If you added `kscreen-doctor` commands under Settings->Power Management->"When entering XXX state" before, remove them so they don't fight with the service.

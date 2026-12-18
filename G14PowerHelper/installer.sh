@@ -1,10 +1,12 @@
 #!/bin/bash
-# g14ctl.sh: install / remove / status / test for the g14-fan setup
+# installer.sh: install / remove / status / test for the g14powerhelper setup
 set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")"
 
-BIN=/usr/local/bin/g14-fan.sh
-UNITS=(g14-fan.service g14-fan.path)
+BIN=/usr/local/bin/g14powerhelper.sh
+UNITS=(g14powerhelper.service g14powerhelper.path)
+SVC=g14powerhelper.service
+
 PROFILE=/sys/firmware/acpi/platform_profile
 
 find_hw() {
@@ -14,7 +16,7 @@ find_hw() {
 }
 
 do_install() {
-    sudo install -m 755 g14-fan.sh "$BIN"
+    sudo install -m 755 g14powerhelper.sh "$BIN"
     sudo install -m 644 "${UNITS[@]}" /etc/systemd/system/
     sudo systemctl daemon-reload
     sudo systemctl enable --now "${UNITS[@]}"
@@ -22,8 +24,8 @@ do_install() {
 }
 
 do_remove() {
-    sudo systemctl disable --now g14-fan.path g14-fan.service 2>/dev/null || true
-    sudo rm -f /etc/systemd/system/g14-fan.path /etc/systemd/system/g14-fan.service "$BIN"
+    sudo systemctl disable --now "${UNITS[@]}" 2>/dev/null || true
+    sudo rm -f /etc/systemd/system/g14powerhelper.path /etc/systemd/system/g14powerhelper.service "$BIN"
     sudo systemctl daemon-reload
     sudo systemctl reset-failed 2>/dev/null || true
 
@@ -39,15 +41,15 @@ do_status() {
     local ok=0 HW
     echo "== units =="
     printf "path:    enabled=%s active=%s\n" \
-        "$(systemctl is-enabled g14-fan.path 2>/dev/null || true)" \
-        "$(systemctl is-active g14-fan.path 2>/dev/null || true)"
+        "$(systemctl is-enabled g14powerhelper.path 2>/dev/null || true)" \
+        "$(systemctl is-active g14powerhelper.path 2>/dev/null || true)"
     printf "service: enabled=%s last-result=%s\n" \
-        "$(systemctl is-enabled g14-fan.service 2>/dev/null || true)" \
-        "$(systemctl show -p Result --value g14-fan.service 2>/dev/null || true)"
+        "$(systemctl is-enabled $SVC 2>/dev/null || true)" \
+        "$(systemctl show -p Result --value $SVC 2>/dev/null || true)"
 
     echo "== last runs =="
-    journalctl -u g14-fan.service -b --no-pager -o short-iso 2>/dev/null \
-        | grep -E "applied|unknown profile|not found" | tail -n 5 || echo "(no runs this boot)"
+    journalctl -u $SVC -b --no-pager -o short-iso 2>/dev/null \
+        | grep -E "g14powerhelper:" | tail -n 8 || echo "(no runs this boot)"
 
     echo "== hardware =="
     if HW=$(find_hw); then
@@ -57,6 +59,10 @@ do_status() {
         [ "$e1" = 1 ] && [ "$e2" = 1 ] && [ "$boost" = 0 ] && ok=1
     else
         echo "asus_custom_fan_curve device not found"
+    fi
+    if pgrep -x kwin_wayland >/dev/null; then
+        echo "eDP-1: $(kscreen-doctor -o 2>/dev/null | sed 's/\x1b\[[0-9;]*m//g' \
+            | awk '/^Output:/{p=($3=="eDP-1")} p' | grep -oE '[0-9]+x[0-9]+@[0-9.]+\*' | head -1) (expected @60 in quiet, @120 otherwise)"
     fi
     [ "$ok" = 1 ] && echo "RESULT: OK" || { echo "RESULT: NOT APPLIED"; return 1; }
 }
@@ -73,10 +79,10 @@ do_test() {
 
     check() {  # $1 = profile expected in the log
         sleep 4
-        if journalctl -u g14-fan.service --since "$since" --no-pager -o cat | grep -q "applied '$1' curve"; then
+        if journalctl -u $SVC --since "$since" --no-pager -o cat | grep -q "applied '$1' curve"; then
             echo "PASS: service ran for '$1'"
         else
-            echo "FAIL: no run logged for '$1' (is g14-fan.path active? try: sudo inotifywait -m -e modify $PROFILE)"
+            echo "FAIL: no run logged for '$1' (is g14powerhelper.path active? try: sudo inotifywait -m -e modify $PROFILE)"
             return 1
         fi
     }
